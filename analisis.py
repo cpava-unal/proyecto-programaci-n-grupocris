@@ -164,76 +164,66 @@ def topgames(top):
         print(f"{i[0]:^2}| {i[1]:<45} | {i[4]:^28} | {i[2]:^10} | {i[8]:^6} |")
 
 def estadist():
-    a = 1
-    calculo = []
-    while a != 0:
-        option = input("\n [---MENÚ ESTADITICAS---]\n"
-                        " Por favor, elija la categoría para la cuál desea conocer información estadística:\n" 
-                        " 1. Puntuación de los Críticos\n"
-                        " 2. Puntuación de los usuarios\n"
-                        " 3. Total Vendidos\n"
-                        " 4. Año de publicación\n" 
-                        " 5. Volver al Menú Principal\n"
-                        " Opcion: "
-                        )
-        if option == "1":
-            for j in range(1,len(setdatos[1:])+1):
-                calculo.append(setdatos[j][5])
-            calcfloat = [float(x) for x in calculo if x.strip() != '']
-            promc = (reduce(lambda x,y:x+y,calcfloat)/len(calcfloat))
-            maxc = max(calcfloat)
-            minc = min(calcfloat)
-            print("\n  [-RESULTADO CRITICOS-]\n"
-                  "  Para las puntuaciones de los críticos, tenemos:\n"
-                  f"  El promedio: {promc:.1f}\n"
-                  f"  El número máximo: {maxc}\n"
-                  f"  El número mínimo: {minc}."
-                  )
-            calculo = []
-        elif option == "2":
-            for j in range(1,len(setdatos[1:])+1):
-                calculo.append(setdatos[j][6])
-            calcfloat = [float(x) for x in calculo if x.strip() != '']
-            promc = (reduce(lambda x,y:x+y,calcfloat)/len(calcfloat))
-            maxc = max(calcfloat)
-            minc = min(calcfloat)
-            print("\n  [-RESULTADO USUARIOS-]\n"
-                   "  Para las puntuaciones de los usuarios, tenemos:\n"
-                   f"  El promedio: {promc:.1f}\n"
-                   f"  El número máximo: {maxc}\n"
-                   f"  El número mínimo: {minc}."
-                   )
-            calculo = []
-        elif option == "3":
-            for j in range(1,len(setdatos[1:]+1)):
-                calculo.append(setdatos[j][7])
-            calcfloat = [float(x) for x in calculo if x.strip() != '']
-            promc = (reduce(lambda x,y:x+y,calcfloat)/len(calcfloat))
-            maxc = max(calcfloat)
-            minc = min(calcfloat)
-            print(f"\n  [-RESULTADO VENTAS-]\n"
-                    "  Para las ventas totales, tenemos:\n"
-                    f"  El promedio: {promc:.1f}\n"
-                    f"  El número máximo: {maxc}\n"
-                    f"  El número mínimo: {minc}."
-                    )
-            calculo = []
-        elif option == "4":
-            for j in range(1,len(setdatos[1:])+1):
-                calculo.append(setdatos[j][8])
-            calcfloat = [float(x) for x in calculo if x.strip() != '']
-            promc = (reduce(lambda x,y:x+y,calcfloat)/len(calcfloat))
-            maxc = max(calcfloat)
-            minc = min(calcfloat)
-            print("\n  [-RESULTADO AÑOS-]\n"
-                "  Para los años de publicación, tenemos:\n"
-                f"  El promedio: {promc:.1f}\n"
-                f"  El número máximo: {maxc:.0f}\n"
-                f"  El número mínimo: {minc:.0f}"
-                )
-            calculo = []
-        elif option == "5":
-            print("  Regresando al Menú Principal...")
-            break
-        else:
+    #Se da inicio a un búcle infinito, para que el menú persista tras la ejecución.
+    while True:
+
+        #Se evalúa que la opción elegida sea capaz de proceder con la ejecución del código, es decir, que sea un número. 
+        try:
+
+            #Se le muestra al usuario un menú, y pide que elija una de las opciones eligiendo un número. Además, se transforma el input de string a entero.
+            option = int(input("\n [---MENÚ ESTADISTICAS---]\n"
+                            " Por favor, elija la categoría para la cuál desea conocer información estadística:\n" 
+                            " 1. Puntuación de los Críticos\n"
+                            " 2. Puntuación de los usuarios\n"
+                            " 3. Total Vendidos\n"
+                            " 4. Año de publicación\n" 
+                            " 5. Volver al Menú Principal\n"
+                            " Opcion: "
+                            ))
+            
+            #Se evalúa la opción correspondiente, si está entre 1 y 4, se procede con la ejecución del código.
+            if option > 0 and option< 5:
+                
+                #Se crean las variables sobre las que se va a trabajar.
+                total = 0
+                promc = 0
+                maxc = float(setdatos[1][option+4])
+                minc = float(setdatos[1][option+4])
+                
+                #Búcle con acumuladores para llevar a cabo el cálculo del promedio.
+                for i in range(1,len(setdatos[1:])+1):
+                    if setdatos[i][option+4].strip() != '':
+                        total += float(setdatos[i][option+4])
+                
+                #Se divide el valor conseguido entre la cantidad de registros.
+                promc = total/len(setdatos[1:])
+                
+                #Búcle con acumuladores para llevar a cabo el cálculo del valor máximo.
+                for i in range(1,len(setdatos[1:])+1):
+                    if setdatos[i][option+4].strip() != '' and float(setdatos[i][option+4].strip()) > maxc:
+                        maxc = float(setdatos[i][option+4])
+                
+                #Búcle con acumuladores para llevar a cabo el cálculo del valor mínimo.
+                for i in range(1,len(setdatos[1:])+1):
+                    if setdatos[i][option+4].strip() != '' and float(setdatos[i][option+4].strip()) < minc:
+                        minc = float(setdatos[i][option+4])
+                
+                #Se devuelve el texto, en forma de menú, con los resultados de los cálculos.
+                return f"""[-RESULTADOS-]"
+Para la opción elegida, tenemos:
+El promedio: {promc:.1f}
+El número máximo: {maxc:.1f}
+El número mínimo: {minc:.1f}."""
+            
+            #Se evalúa la opción 5, que busca retornar al menú principal rompiendo el búcle infinito con un Break.
+            elif option == 5:
+                return "  Regresando al Menú Principal..."
+                break
+            
+            #Si el usuario ingresa algún número que no corresponda a las opciones, se le retornará al menú de estadísticas con un mensaje de error.
+            else:  
+                print("Opción ingresada no es válida, por favor vuelve a intentarlo.")
+        
+        #En caso de que la opción ingresada no sea un número, el programa volverá al menú de estadísticas con un mensaje de error.
+        except:
             print("Opción ingresada no es válida, por favor vuelve a intentarlo.")

@@ -43,7 +43,7 @@ while menu != 0:
         topconsultado = int(input("Ingrese el top de juegos que desea Consultar: "))
         topgames(topconsultado)
     elif menu == "4":
-        estadist()
+        print(estadist())
     elif menu == "5":
         consulta_historial()
     elif menu == "6":

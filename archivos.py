@@ -1,14 +1,14 @@
+import pandas as pd
 from functools import reduce
 from datetime import datetime
 import csv
 import json 
 
-setdatos = [] #Se crea una lista para cargar el csv
+#Abrimos el archivo en un dataframe con pandas
+setdatosdf = pd.read_csv("gsales.csv", dtype=str, keep_default_na=False)
 
-#abrimos el archivo y lo cargamos en la lista
-with open ("gsales.csv", "r",encoding="utf-8",errors="ignore")  as f:
-    for linea in f:
-        setdatos.append(linea.strip().split(","))
+#Transferimos la información del dataframe a una lista, para mantener la lógica del programa trabajada hasta el momento. 
+setdatos = [setdatosdf.columns.tolist()] + setdatosdf.values.tolist()
 
 #funcion guardado de resultados
 def guardar_resultados(resultados):
@@ -68,14 +68,25 @@ def cargar_resultados():
 
 #Historial
 def historial(num, cont):
+
+    #Se crea una variable Fecha con los datos en el momento de la consulta
     fecha = datetime.now()
+    
+    #Se crea un archivo .csv con la información, en el órden deseado
     with open("historial.csv","a+") as f:
         f.seek(0)
         f.write(f"{fecha.strftime("%Y-%m-%d %H:%M")},'{cont}', {num} resultados\n")
 
+#Consulta del historial creado
 def consulta_historial():
+
+    #Se abre el archivo historial.csv creado anteriormente.
     with open("historial.csv","r") as f:
+
+        #Se coloca el puntero al principio, para asegurarnos de que en cada ejecución de la función se muestre toda la data.
         f.seek(0)
+        
+        #Se imprime la información del archivo completo al usuario
         print("\n[--HISTORIAL CONSULTAS--]\n")
         for i in f.readlines():
             print(i.strip())
