@@ -1,49 +1,78 @@
-from functools import reduce
-from archivos import setdatos, historial, guardar_resultados
+from archivos import setdatos, historial
+import matplotlib.pyplot as plt
 
-#Funcion busqueda
-def buscar():
-    # bandera que controla el ciclo: mientras sea True se sigue pidiendo busquedas
-    a = True
-    while a:
-        # pedir el termino y pasarlo a minusculas para que no importe mayusculas/minusculas
-        x = input("Ingrese que desea buscar: ").lower()
-        # contador de registros que coinciden
-        cont = 0
-        # lista donde se guardan las filas encontradas (para guardarlas luego en un csv)
-        encontrados = []
-        # encabezado (fila 0 del csv) separado por " | "
-        encabezado = " | ".join(setdatos[0])
+# Función búsqueda
+def buscar(termino, guardar=False):
+    x = termino.strip().lower()
+    if x == "":
+        return "", "Por favor, ingrese un término para buscar."
 
-        # recorrer todas las filas, empezando en 1 para saltarse el encabezado
-        for i in range(1, len(setdatos)):
-            # recorrer cada celda (columna) de la fila actual
-            for y in setdatos[i]:
-                # busqueda parcial: si el termino esta contenido en la celda (ej: "i" en "Wii")
-                if x in y.lower():
-                    cont += 1                      # sumar un registro encontrado
-                    encontrados.append(setdatos[i])  # guardar la fila completa
-                    # romper el ciclo de celdas para no contar la misma fila dos veces
-                    # si varias de sus columnas contienen el termino
-                    break
+    cont = 0
+    encontrados = []
 
-        # caso 1: no hubo ninguna coincidencia
-        if cont == 0:
-            return f" No se encontro {x} en ningun registro\n"
+    for i in range(1, len(setdatos)):
+        for y in setdatos[i]:
+            if x in y.lower():
+                cont += 1
+                encontrados.append(setdatos[i])
+                break
 
-        # caso 2: hubo al menos una coincidencia
-        else:
-            # registrar la consulta (termino y cantidad) en historial.csv
-            historial(cont, x)
-            # preguntar si se quieren guardar los resultados en un csv
-            guardar_resultados(encontrados)
-            # armar las filas como texto y devolverlo todo
-            filas = [" | ".join(fila) for fila in encontrados]
-            return encabezado + "\n" + "\n".join(filas) + f"\n Se encontro {x} en {cont} registros\n"
+    if cont == 0:
+        return "", f"No se encontró '{termino}' en ningún registro."
+
+    historial(cont, x)
+
+    mensaje_guardado = "No guardado en CSV."
+    if guardar:
+        with open("resultados_busqueda.csv", "w", encoding="utf-8", newline="") as f:
+            f.write(",".join(setdatos[0]) + "\n")
+            for fila in encontrados:
+                f.write(",".join(fila) + "\n")
+        mensaje_guardado = "Guardado en 'resultados_busqueda.csv'."
+
+    def ajustar(texto, ancho):
+        texto = texto.strip()
+        if len(texto) > ancho:
+            return texto[: ancho - 3] + "..."
+        return texto
+
+    encabezado = (
+        f"{'Rank':<5} | {'Name':<28} | {'Platform':<8} | {'Publisher':<15} | "
+        f"{'Developer':<18} | {'Critic':>6} | {'User':>5} | {'Shipped':>7} | {'Year':>4}"
+    )
+    separador = "-" * len(encabezado)
+    lineas = [encabezado, separador]
+
+    for f in encontrados:
+        lineas.append(
+            f"{ajustar(f[0], 5):<5} | "
+            f"{ajustar(f[1], 28):<28} | "
+            f"{ajustar(f[2], 8):<8} | "
+            f"{ajustar(f[3], 15):<15} | "
+            f"{ajustar(f[4], 18):<18} | "
+            f"{ajustar(f[5], 6):>6} | "
+            f"{ajustar(f[6], 5):>5} | "
+            f"{ajustar(f[7], 7):>7} | "
+            f"{ajustar(f[8], 4):>4}"
+        )
+
+    resumen = f"Resultados encontrados: {cont}   |   Estado CSV: {mensaje_guardado}"
+    return "\n".join(lineas), resumen
+
+# Función filtrar (pendiente de migrar a GUI)
+def filtrar_por_condicion_numerica(datos, indice_columna, valor_limite):
+    registros_filtrados = []
+    for fila in datos:
+        if len(fila) > indice_columna:
+            try:
+                valor_actual = float(fila[indice_columna].strip())
+                if valor_actual > valor_limite:
+                    registros_filtrados.append(fila)
+            except ValueError:
+                continue
+    return registros_filtrados
 
 
-
-#Función filtrar 
 def filtrar_por_condicion_numerica(datos, indice_columna, valor_limite):
     """
     Filtra los registros de la lista donde el valor de una columna numérica 
@@ -132,79 +161,159 @@ def menu_filtrar_por_condicion(datos):
             print(f"- {reg[1]} ({reg[2]}) -> {nombre_col}: {reg[idx_col]}")
 
 
+    
 
-def topgames(top):
-    """
-    Esta funcion le piede al usuario un numero, 
-    despues imprime una tabla con la lista del top videojuegos que quizo consultar
-    El data set ya esta ordenado de esa forma, solo es necesario imprimir las columnas deseadas
-    """
-    print(f"El top {top} de juegos mas vendidos son:")
-    print("# | Nombre del Juego                              |         Desarrolador         | Plataforma |  Año   |")
-    for i in setdatos[1:top+1]:
-        print(f"{i[0]:^2}| {i[1]:<45} | {i[4]:^28} | {i[2]:^10} | {i[8]:^6} |")
 
+# Función top juegos (pendiente de migrar a GUI)
+def topgames(cantidad_texto):
+    try:
+        top = int(cantidad_texto.strip())
+        if top <= 0:
+            return "Por favor, ingrese un número mayor a 0."
+    except ValueError:
+        return "Error: Debe ingresar un número entero válido (ejemplo: 10 o 50)."
+
+    limite = min(top, len(setdatos) - 1)
+
+    def ajustar(texto, ancho):
+        texto = texto.strip()
+        if len(texto) > ancho:
+            return texto[: ancho - 3] + "..."
+        return texto
+
+    encabezado = (
+        f"{'Rank':<5} | {'Name':<28} | {'Platform':<8} | {'Publisher':<15} | "
+        f"{'Developer':<18} | {'Critic':>6} | {'User':>5} | {'Shipped':>7} | {'Year':>4}"
+    )
+    separador = "-" * len(encabezado)
+    lineas = [encabezado, separador]
+
+    for f in setdatos[1 : limite + 1]:
+        lineas.append(
+            f"{ajustar(f[0], 5):<5} | "
+            f"{ajustar(f[1], 28):<28} | "
+            f"{ajustar(f[2], 8):<8} | "
+            f"{ajustar(f[3], 15):<15} | "
+            f"{ajustar(f[4], 18):<18} | "
+            f"{ajustar(f[5], 6):>6} | "
+            f"{ajustar(f[6], 5):>5} | "
+            f"{ajustar(f[7], 7):>7} | "
+            f"{ajustar(f[8], 4):>4}"
+        )
+
+    return "\n".join(lineas)
+
+
+# Función estadísticas
 def estadist():
-    #Se da inicio a un búcle infinito, para que el menú persista tras la ejecución.
-    while True:
+    categorias = [
+        (5, "Puntuación de los Críticos"),
+        (6, "Puntuación de los Usuarios"),
+        (7, "Total Vendidos (millones)"),
+        (8, "Año de Publicación"),
+    ]
 
-        #Se evalúa que la opción elegida sea capaz de proceder con la ejecución del código, es decir, que sea un número. 
-        try:
+    bloques = []
 
-            #Se le muestra al usuario un menú, y pide que elija una de las opciones eligiendo un número. Además, se transforma el input de string a entero.
-            option = int(input("\n [---MENÚ ESTADISTICAS---]\n"
-                            " Por favor, elija la categoría para la cuál desea conocer información estadística:\n" 
-                            " 1. Puntuación de los Críticos\n"
-                            " 2. Puntuación de los usuarios\n"
-                            " 3. Total Vendidos\n"
-                            " 4. Año de publicación\n" 
-                            " 5. Volver al Menú Principal\n"
-                            " Opcion: "
-                            ))
-            
-            #Se evalúa la opción correspondiente, si está entre 1 y 4, se procede con la ejecución del código.
-            if option > 0 and option< 5:
-                
-                #Se crean las variables sobre las que se va a trabajar.
-                total = 0
-                promc = 0
-                maxc = float(setdatos[1][option+4])
-                minc = float(setdatos[1][option+4])
-                
-                #Búcle con acumuladores para llevar a cabo el cálculo del promedio.
-                for i in range(1,len(setdatos[1:])+1):
-                    if setdatos[i][option+4].strip() != '':
-                        total += float(setdatos[i][option+4])
-                
-                #Se divide el valor conseguido entre la cantidad de registros.
-                promc = total/len(setdatos[1:])
-                
-                #Búcle con acumuladores para llevar a cabo el cálculo del valor máximo.
-                for i in range(1,len(setdatos[1:])+1):
-                    if setdatos[i][option+4].strip() != '' and float(setdatos[i][option+4].strip()) > maxc:
-                        maxc = float(setdatos[i][option+4])
-                
-                #Búcle con acumuladores para llevar a cabo el cálculo del valor mínimo.
-                for i in range(1,len(setdatos[1:])+1):
-                    if setdatos[i][option+4].strip() != '' and float(setdatos[i][option+4].strip()) < minc:
-                        minc = float(setdatos[i][option+4])
-                
-                #Se devuelve el texto, en forma de menú, con los resultados de los cálculos.
-                return f"""[-RESULTADOS-]"
-Para la opción elegida, tenemos:
-El promedio: {promc:.1f}
-El número máximo: {maxc:.1f}
-El número mínimo: {minc:.1f}."""
-            
-            #Se evalúa la opción 5, que busca retornar al menú principal rompiendo el búcle infinito con un Break.
-            elif option == 5:
-                return "  Regresando al Menú Principal..."
-                break
-            
-            #Si el usuario ingresa algún número que no corresponda a las opciones, se le retornará al menú de estadísticas con un mensaje de error.
-            else:  
-                print("Opción ingresada no es válida, por favor vuelve a intentarlo.")
-        
-        #En caso de que la opción ingresada no sea un número, el programa volverá al menú de estadísticas con un mensaje de error.
-        except:
-            print("Opción ingresada no es válida, por favor vuelve a intentarlo.")
+    for indice_col, nombre in categorias:
+        valores = []
+        for i in range(1, len(setdatos)):
+            if len(setdatos[i]) > indice_col:
+                celda = setdatos[i][indice_col].strip()
+                if celda != "":
+                    try:
+                        valores.append(float(celda))
+                    except ValueError:
+                        continue
+
+        if len(valores) > 0:
+            promedio = sum(valores) / len(valores)
+            maximo = max(valores)
+            minimo = min(valores)
+            bloques.append(
+                f"{nombre}\nPromedio: {promedio:.1f}   |   Máximo: {maximo:.1f}   |   Mínimo: {minimo:.1f}"
+            )
+        else:
+            bloques.append(f"{nombre}\nPromedio: N/A   |   Máximo: N/A   |   Mínimo: N/A")
+
+    return "\n\n".join(bloques)
+
+def generar_graficos():
+    conteo_juegos = {}
+    ventas_plat = {}
+
+    for i in range(1, len(setdatos)):
+        fila = setdatos[i]
+        if len(fila) > 7:
+            plataforma = fila[2].strip()
+            if plataforma != "":
+                conteo_juegos[plataforma] = conteo_juegos.get(plataforma, 0) + 1
+                try:
+                    ventas = float(fila[7].strip())
+                    ventas_plat[plataforma] = ventas_plat.get(plataforma, 0.0) + ventas
+                except ValueError:
+                    ventas_plat[plataforma] = ventas_plat.get(plataforma, 0.0)
+
+    # Top 5 plataformas con más juegos
+    orden_juegos = sorted(conteo_juegos.items(), key=lambda item: item[1], reverse=True)
+    top5_juegos = orden_juegos[:5]
+    nombres_barras = [p[0] for p in top5_juegos]
+    valores_barras = [p[1] for p in top5_juegos]
+
+    # Top 5 plataformas con más ventas + suma del resto
+    orden_ventas = sorted(ventas_plat.items(), key=lambda item: item[1], reverse=True)
+    top5_ventas = orden_ventas[:5]
+    resto_ventas = sum(p[1] for p in orden_ventas[5:])
+
+    etiquetas_pie = [p[0] for p in top5_ventas]
+    valores_pie = [p[1] for p in top5_ventas]
+    if resto_ventas > 0:
+        etiquetas_pie.append("Otros")
+        valores_pie.append(resto_ventas)
+
+    # Colores logo PlayStation (rojo, amarillo, verde azulado, azul) + púrpura (+ gris para Otros)
+    colores_ps = ["#F3001D", "#F6C300", "#00A69C", "#0068B7", "#7B2CBF"]
+    colores_pie = colores_ps[: len(top5_ventas)] + (["#9E9E9E"] if resto_ventas > 0 else [])
+
+    fig, (ax_barras, ax_pie) = plt.subplots(1, 2, figsize=(7.4, 3.8), dpi=100)
+
+    # 1. Gráfico de barras: Top 5 plataformas con más juegos
+    barras = ax_barras.bar(nombres_barras, valores_barras, color=colores_ps[: len(nombres_barras)])
+    ax_barras.set_title("Top 5 Plataformas por Cantidad de Juegos", fontsize=9.5, fontweight="bold")
+    ax_barras.set_xlabel("Plataforma", fontsize=8.5)
+    ax_barras.set_ylabel("Cantidad de juegos", fontsize=8.5)
+    ax_barras.tick_params(axis="x", labelsize=8)
+
+    if valores_barras:
+        ax_barras.set_ylim(0, max(valores_barras) * 1.15)
+
+    for barra in barras:
+        altura = barra.get_height()
+        ax_barras.text(
+            barra.get_x() + barra.get_width() / 2,
+            altura,
+            f"{int(altura)}",
+            ha="center",
+            va="bottom",
+            fontsize=8,
+        )
+
+    # 2. Gráfico de pie: Top 5 plataformas con más ventas + resto
+    total_ventas = sum(valores_pie)
+    ax_pie.pie(
+        valores_pie,
+        labels=etiquetas_pie,
+        colors=colores_pie,
+        autopct=lambda pct: f"{pct:.1f}%\n({pct * total_ventas / 100:.1f}M)" if total_ventas > 0 else "0%",
+        startangle=90,
+        textprops={"fontsize": 7.5},
+    )
+    ax_pie.set_title("Top 5 Plataformas por Ventas (vs. Otros)", fontsize=9.5, fontweight="bold")
+
+    fig.tight_layout()
+    fig.canvas.draw()
+    ancho, alto = fig.canvas.get_width_height()
+    datos_rgba = bytes(fig.canvas.buffer_rgba())
+    plt.close(fig)
+
+    return datos_rgba, ancho, alto
