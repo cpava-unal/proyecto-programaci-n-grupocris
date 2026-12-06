@@ -89,52 +89,54 @@ def consulta_historial():
 
 #Json
 def generar_resumen_json(datos, ruta_salida="resumen.json"):
+    #Validamos que el dataset tenga registros, ademas de la fila de encabezados
     if not datos or len(datos) <= 1:
         print("El dataset está vacío o solo contiene encabezados.")
         return None
-
+    #Exluye la primera fila, para procesaro unicamente los registros.
     filas = datos[1:]
-
+    #uso de conjuntos set par almacenar categorias unicas eliminando duplicados de forma automatica 
     plataformas_unicas = set()
     generos_unicos = set()
     desarrolladores_unicos = set()
-
+    #Listas para acumular los calores numericos validos de cada columna 
     ventas = []
     critic_scores = []
     user_scores = []
     anios = []
-
+    #Recorre cada registro del dataset 
     for fila in filas:
+        #verifica que la fila esta completa para evitar un IndexError 
         if len(fila) < 9:
             continue
-
+        #limpiar espacios en blanco y agrega texto a los conjuntos
         if fila[2].strip():
             plataformas_unicas.add(fila[2].strip())
         if fila[3].strip():
             generos_unicos.add(fila[3].strip())
         if fila[4].strip():
             desarrolladores_unicos.add(fila[4].strip())
-
+        #convetir a decimal la calificacion de criticos, ignorando celdas vacias 
         try:
             critic_scores.append(float(fila[5].strip()))
         except ValueError:
             pass
-
+        #convetir a decimal la calificacion de usuarios, ignorando celdas vacias 
         try:
             user_scores.append(float(fila[6].strip()))
         except ValueError:
             pass
-
+        #convertir a decimal las ventas totales en millones.
         try:
             ventas.append(float(fila[7].strip()))
         except ValueError:
             pass
-
+        #convertir a entero el año de lanzamiento.
         try:
             anios.append(int(float(fila[8].strip())))
         except ValueError:
             pass
-
+    #Uso de diccionario para dar estructura jerarquica todas las estadisticas
     resumen = {
         "total_registros": len(filas),
         "categorias_unicas": {
@@ -164,7 +166,7 @@ def generar_resumen_json(datos, ruta_salida="resumen.json"):
             "mas_reciente": max(anios) if anios else 0
         }
     }
-
+    #Escribir el diccionario en el archivo resumen.json con formato legible. 
     try:
         with open(ruta_salida, "w", encoding="utf-8") as f:
             json.dump(resumen, f, indent=4, ensure_ascii=False)
