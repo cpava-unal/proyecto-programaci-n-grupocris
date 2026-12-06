@@ -14,14 +14,12 @@ setdatos = [setdatosdf.columns.tolist()] + setdatosdf.values.tolist()
 def guardar_resultados(resultados):
     # si la lista de resultados esta vacia no hay nada que guardar, se sale de la funcion
     if not resultados:
-        print ("No hay resultados para guardar")
-        return
+        return "No hay resultados para guardar"
     # preguntar si desea guardar; .strip() quita espacios sobrantes
     resp = input("\n¿Quiere guardar los resultados? (si/no): ").strip()
     # si la respuesta (en minusculas) no es "si", no se guarda nada y se sale
     if resp.lower() != "si":
-        print ("No se guardaron los resultados")
-        return
+        return "No se guardaron los resultados"
     # pedir el nombre con el que se guardara el archivo
     nombre = input("Ingrese el nombre con el que lo quiere guardar (ej: mejores.csv): ").strip()
     # si el usuario no escribio la extension, se la agregamos
@@ -34,7 +32,7 @@ def guardar_resultados(resultados):
         # escribir cada fila encontrada, una por linea, con sus columnas separadas por comas
         for fila in resultados:
             f.write(",".join(fila) + "\n")
-    print(f"Resultados guardados exitosamente en: '{nombre}'")
+    return f"Resultados guardados exitosamente en: '{nombre}'"
 
 #Funcion cargar resultados
 def cargar_resultados():
@@ -49,22 +47,20 @@ def cargar_resultados():
             # csv.reader separa cada linea en columnas; list() lo convierte en lista de filas
             filas = list(csv.reader(f))
     except FileNotFoundError:
-        # si el archivo no existe, avisar y devolver una lista vacia para no romper el programa
-        print(f"No se encontró el archivo '{nombre}'\nAsegúrese de que el nombre sea correcto y que el archivo exista")
-        return []
+        # si el archivo no existe, devolver el aviso para no romper el programa
+        return f"No se encontró el archivo '{nombre}'\nAsegúrese de que el nombre sea correcto y que el archivo exista"
     # si hay una fila o menos, solo esta el encabezado (o nada), no hay registros que mostrar
     if len(filas) <= 1:
-        print("El archivo está vacío o solo tiene el encabezado")
-        return []
-    # informar cuantos registros se cargaron (se resta 1 por el encabezado)
-    print(f"-----Se cargaron {len(filas) - 1} registros desde '{nombre}'-----")
-    # imprimir el encabezado (primera fila) separado por " | "
-    print(" | ".join(filas[0]))
-    # imprimir cada registro, saltandose el encabezado
+        return "El archivo está vacío o solo tiene el encabezado"
+    # armar el texto: cuantos registros se cargaron (se resta 1 por el encabezado)
+    texto = f"-----Se cargaron {len(filas) - 1} registros desde '{nombre}'-----\n"
+    # agregar el encabezado (primera fila) separado por " | "
+    texto += " | ".join(filas[0])
+    # agregar cada registro, saltandose el encabezado
     for fila in filas[1:]:
-        print(" | ".join(fila))
-    # devolver solo los registros (sin el encabezado)
-    return filas[1:]
+        texto += "\n" + " | ".join(fila)
+    # devolver todo el texto
+    return texto
 
 #Historial
 def historial(num, cont):
