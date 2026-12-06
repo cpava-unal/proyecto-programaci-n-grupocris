@@ -11,17 +11,75 @@ from PyQt5.QtWidgets import (
     QLineEdit,
     QTextEdit,
     QCheckBox,
+    QFileDialog,
+    QMessageBox,
 )
 from PyQt5.QtGui import QFont, QPixmap, QImage
 from PyQt5.QtCore import Qt
 
 import analisis
+from archivos import exportar_csv_interfaz
 
 
 class VentanaGsales(QWidget):
     def __init__(self):
         super().__init__()
         self.inicializar_ui()
+        # Variable que almacena los últimos resultados consultados en la interfaz
+        self.resultados_actuales = []
+
+        # --- Botón para exportar resultados a CSV ---
+        self.btn_exportar_csv = QPushButton("Exportar resultados a CSV")
+        self.btn_exportar_csv.clicked.connect(self.accion_exportar_csv)
+
+        # --- Botón de salida ---
+        self.btn_salir = QPushButton("Salir")
+        self.btn_salir.clicked.connect(self.accion_salir)
+
+        # Agregar ambos botones al layout de la ventana (ajusta el nombre del layout al que usen tus compañeros)
+        layout_principal.addWidget(self.btn_exportar_csv)
+        layout_principal.addWidget(self.btn_salir)
+     def accion_exportar_csv(self):
+        """
+        Abre el explorador de archivos para elegir dónde guardar el CSV
+        y llama a la función de archivos.py sin mezclar lógica en la interfaz.
+        """
+        if not self.resultados_actuales:
+            QMessageBox.warning(
+                self,
+                "Sin datos para exportar",
+                "Primero realiza una búsqueda o filtro para tener resultados que exportar."
+            )
+            return
+
+        ruta_destino, _ = QFileDialog.getSaveFileName(
+            self,
+            "Guardar resultados como CSV",
+            "resultados_gsales.csv",
+            "Archivos CSV (*.csv)"
+        )
+
+        if ruta_destino:
+            exito, mensaje = exportar_csv_interfaz(self.resultados_actuales, ruta_destino)
+            if exito:
+                QMessageBox.information(self, "Exportación exitosa", mensaje)
+            else:
+                QMessageBox.critical(self, "Error al exportar", mensaje)
+
+    def accion_salir(self):
+        """
+        Solicita confirmación antes de cerrar la aplicación PyQt5.
+        """
+        respuesta = QMessageBox.question(
+            self,
+            "Confirmar salida",
+            "¿Estás seguro de que deseas salir de DataLab Hub?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if respuesta == QMessageBox.Yes:
+            self.close()
 
     def inicializar_ui(self):
         self.setWindowTitle("Proyecto Final Programacion")
