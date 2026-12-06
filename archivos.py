@@ -175,3 +175,28 @@ def generar_resumen_json(datos, ruta_salida="resumen.json"):
         print(f"Error al generar '{ruta_salida}': {e}")
 
     return resumen
+
+# Función para exportar resultados a csv desde la interfaz gráfica (Entrega Final)
+def exportar_csv_interfaz(resultados, ruta_archivo):
+    """
+    Recibe una lista de filas buscadas desde la interfaz gráfica PyQt5
+    y la ruta seleccionada por el usuario en el explorador de archivos, para
+    generar un archivo CSV limpio sin necesidad de usar input() por consola
+    """
+    if not resultados:
+        return False, "No hay resultados actuales para exportar."
+
+    if not ruta_archivo:
+        return False, "Exportación cancelada por el usuario."
+
+    if not ruta_archivo.endswith(".csv"):
+        ruta_archivo += ".csv"
+    # Bloque try-except para capturar posibles errores de permisos o escritura en disco
+    try:
+        with open(ruta_archivo, "w", encoding="utf-8", newline="") as f:
+            escritor = csv.writer(f)
+            escritor.writerow(setdatos[0])  # Escribir encabezado
+            escritor.writerows(resultados)  # Escribir registros filtrados/buscados
+        return True, f"Resultados exportados exitosamente en:\n{ruta_archivo}"
+    except Exception as e:
+        return False, f"Error al guardar el archivo CSV: {e}"
