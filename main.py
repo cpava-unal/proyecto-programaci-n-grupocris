@@ -28,22 +28,52 @@ class VentanaGsales(QWidget):
         # Variable que almacena los últimos resultados consultados en la interfaz
         self.resultados_actuales = []
 
-        # --- Botón para exportar resultados a CSV ---
-        self.btn_exportar_csv = QPushButton("Exportar resultados a CSV")
-        self.btn_exportar_csv.clicked.connect(self.accion_exportar_csv)
+    def obtener_filas_desde_vista_actual(self):
+        """
+        Extrae las filas visibles en la pestaña activa (Buscar, Top Juegos o Historial)
+        y las convierte en una lista de filas para enviarlas a exportar_csv_interfaz.
+        """
+        indice = self.panel_vistas.currentIndex()
+        texto_tabla = ""
 
-        # --- Botón de salida ---
-        self.btn_salir = QPushButton("Salir")
-        self.btn_salir.clicked.connect(self.accion_salir)
+        # Detectar qué pestaña está viendo el usuario en este momento
+        if indice == 0:
+            texto_tabla = self.salida_buscar.toPlainText().strip()
+        elif indice == 2:
+            texto_tabla = self.salida_top.toPlainText().strip()
+        elif indice == 4:
+            texto_tabla = self.salida_historial.toPlainText().strip()
 
-        # Agregar ambos botones al layout de la ventana (ajusta el nombre del layout al que usen tus compañeros)
-        layout_principal.addWidget(self.btn_exportar_csv)
-        layout_principal.addWidget(self.btn_salir)
-     def accion_exportar_csv(self):
+        if not texto_tabla:
+            return []
+
+        filas = []
+        for linea in texto_tabla.splitlines():
+            linea_limpia = linea.strip()
+            # Ignorar líneas separadoras decorativas
+            if not linea_limpia or set(linea_limpia) <= {"-", "=", "+"}:
+                continue
+            # Separar columnas si vienen divididas por '|' o por espacios múltiples
+            if "|" in linea_limpia:
+                columnas = [col.strip() for col in linea_limpia.split("|") if col.strip()]
+            else:
+                columnas = [col.strip() for col in linea_limpia.split("  ") if col.strip()]
+            if columnas:
+                filas.append(columnas)
+
+        # Omitir la fila de encabezados si ya viene en el texto, porque exportar_csv_interfaz
+        # ya escribe setdatos[0] automaticamente como primera fila del csv
+        if len(filas) > 1 and filas[0][0].lower() in ("name", "nombre", "rank"):
+            filas = filas[1:]
+
+        return filas
+
+    def accion_exportar_csv(self):
         """
         Abre el explorador de archivos para elegir dónde guardar el CSV
         y llama a la función de archivos.py sin mezclar lógica en la interfaz.
         """
+        self.resultados_actuales = self.obtener_filas_desde_vista_actual()
         if not self.resultados_actuales:
             QMessageBox.warning(
                 self,
