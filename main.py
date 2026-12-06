@@ -164,12 +164,20 @@ class VentanaGsales(QWidget):
         layout_inferior_derecho = QHBoxLayout()
         layout_inferior_derecho.addStretch()
 
-        boton_salir = QPushButton("Salir")
-        boton_salir.setMinimumHeight(40)
-        boton_salir.setMinimumWidth(110)
-        boton_salir.clicked.connect(self.close)
+        #Botón para exportar resultados a CSV 
+        self.btn_exportar_csv = QPushButton("Exportar resultados a CSV")
+        self.btn_exportar_csv.setMinimumHeight(40)
+        self.btn_exportar_csv.setMinimumWidth(180)
+        self.btn_exportar_csv.clicked.connect(self.accion_exportar_csv)
 
-        layout_inferior_derecho.addWidget(boton_salir)
+        #Botón de salida con confirmación (Aporte individual)
+        self.btn_salir = QPushButton("Salir")
+        self.btn_salir.setMinimumHeight(40)
+        self.btn_salir.setMinimumWidth(110)
+        self.btn_salir.clicked.connect(self.accion_salir)
+
+        layout_inferior_derecho.addWidget(self.btn_exportar_csv)
+        layout_inferior_derecho.addWidget(self.btn_salir)
         layout_derecho.addLayout(layout_inferior_derecho)
 
         layout_principal.addLayout(layout_izquierdo)
