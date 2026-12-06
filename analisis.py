@@ -12,8 +12,8 @@ def buscar():
         cont = 0
         # lista donde se guardan las filas encontradas (para guardarlas luego en un csv)
         encontrados = []
-        # imprimir el encabezado (fila 0 del csv) una sola vez
-        print(" | ".join(setdatos[0]))
+        # encabezado (fila 0 del csv) separado por " | "
+        encabezado = " | ".join(setdatos[0])
 
         # recorrer todas las filas, empezando en 1 para saltarse el encabezado
         for i in range(1, len(setdatos)):
@@ -23,44 +23,25 @@ def buscar():
                 if x in y.lower():
                     cont += 1                      # sumar un registro encontrado
                     encontrados.append(setdatos[i])  # guardar la fila completa
-                    print(" | ".join(setdatos[i]))   # mostrar la fila separada por " | "
                     # romper el ciclo de celdas para no contar la misma fila dos veces
                     # si varias de sus columnas contienen el termino
                     break
 
         # caso 1: no hubo ninguna coincidencia
         if cont == 0:
-            print(f" No se encontro {x} en ningun registro\n")
-            print(" Si desea seguir buscando? (si/no)")
-            print(" Ingresar algo distinto a estos dos, se volvera al menu principal")
-            sino = input().lower()
-            if sino == "si":
-                a = True        # repetir el ciclo y buscar otra vez
-            elif sino == "no":
-                a = False       # terminar la busqueda
-            else:
-                # cualquier otra respuesta cierra la busqueda y vuelve al menu
-                print(" Opcion invalida, se cerrara la busqueda")
-                a = False
+            return f" No se encontro {x} en ningun registro\n"
 
         # caso 2: hubo al menos una coincidencia
         else:
-            print(f" Se encontro {x} en {cont} registros\n")
             # registrar la consulta (termino y cantidad) en historial.csv
             historial(cont, x)
             # preguntar si se quieren guardar los resultados en un csv
             guardar_resultados(encontrados)
-            print(" Si desea seguir buscando? (si/no)")
-            print(" Ingresar algo distinto a estos dos, se volvera al menu principal")
-            sino = input().lower()
-            if sino == "si":
-                a = True        # repetir el ciclo y buscar otra vez
-            elif sino == "no":
-                a = False       # terminar la busqueda
-            else:
-                # cualquier otra respuesta cierra la busqueda y vuelve al menu
-                print(" Opcion invalida, volviendo al menu principal...")
-                a = False
+            # armar las filas como texto y devolverlo todo
+            filas = [" | ".join(fila) for fila in encontrados]
+            return encabezado + "\n" + "\n".join(filas) + f"\n Se encontro {x} en {cont} registros\n"
+
+
 
 #Función filtrar 
 def filtrar_por_condicion_numerica(datos, indice_columna, valor_limite):
