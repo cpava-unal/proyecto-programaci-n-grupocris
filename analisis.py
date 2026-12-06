@@ -160,7 +160,45 @@ def menu_filtrar_por_condicion(datos):
             # imprimir campos clave: nombre, plataforma y el Valor filtrado
             print(f"- {reg[1]} ({reg[2]}) -> {nombre_col}: {reg[idx_col]}")
 
+def filtrar_interfaz(indice_columna, texto_limite):
+    try:
+        limite = float(texto_limite.strip())
+    except ValueError:
+        return "", "Error: Debe ingresar un número válido (ej. 20.0 o 8.5)."
 
+    resultados = filtrar_por_condicion_numerica(setdatos[1:], indice_columna, limite)
+
+    if not resultados:
+        return "", f"No se encontraron registros con valor mayor a {limite}."
+
+    def ajustar(texto, ancho):
+        texto = texto.strip()
+        if len(texto) > ancho:
+            return texto[: ancho - 3] + "..."
+        return texto
+
+    encabezado = (
+        f"{'Rank':<5} | {'Name':<28} | {'Platform':<8} | {'Publisher':<15} | "
+        f"{'Developer':<18} | {'Critic':>6} | {'User':>5} | {'Shipped':>7} | {'Year':>4}"
+    )
+    separador = "-" * len(encabezado)
+    lineas = [encabezado, separador]
+
+    for f in resultados:
+        lineas.append(
+            f"{ajustar(f[0], 5):<5} | "
+            f"{ajustar(f[1], 28):<28} | "
+            f"{ajustar(f[2], 8):<8} | "
+            f"{ajustar(f[3], 15):<15} | "
+            f"{ajustar(f[4], 18):<18} | "
+            f"{ajustar(f[5], 6):>6} | "
+            f"{ajustar(f[6], 5):>5} | "
+            f"{ajustar(f[7], 7):>7} | "
+            f"{ajustar(f[8], 4):>4}"
+        )
+
+    resumen = f"Resultados filtrados: {len(resultados)} registros mayores a {limite}"
+    return "\n".join(lineas), resumen
     
 
 

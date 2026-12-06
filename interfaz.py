@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (
     QCheckBox,
     QFileDialog,
     QMessageBox,
+    QComboBox,
 )
 from PyQt5.QtGui import QFont, QPixmap, QImage
 from PyQt5.QtCore import Qt
@@ -38,11 +39,14 @@ class VentanaGsales(QWidget):
 
         # Detectar qué pestaña está viendo el usuario en este momento
         if indice == 0:
-            texto_tabla = self.salida_buscar.toPlainText().strip()
+         texto_tabla = self.salida_buscar.toPlainText().strip()
+        elif indice == 1:
+         texto_tabla = self.salida_filtrar.toPlainText().strip()
         elif indice == 2:
-            texto_tabla = self.salida_top.toPlainText().strip()
+         texto_tabla = self.salida_top.toPlainText().strip()
         elif indice == 4:
-            texto_tabla = self.salida_historial.toPlainText().strip()
+         texto_tabla = self.salida_historial.toPlainText().strip() 
+        
 
         if not texto_tabla:
             return []
@@ -153,11 +157,11 @@ class VentanaGsales(QWidget):
 
         self.panel_vistas = QStackedWidget()
         self.panel_vistas.addWidget(self.crear_vista_buscar())                          # Índice 0
-        self.panel_vistas.addWidget(self.crear_vista_vacia("Filtrar por Condición"))     # Índice 1
-        self.panel_vistas.addWidget(self.crear_vista_top())                               # Índice 2
-        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                     # Índice 3
-        self.panel_vistas.addWidget(self.crear_vista_historial())                        # Índice 4
-        self.panel_vistas.addWidget(self.crear_vista_graficos())                         # Índice 5
+        self.panel_vistas.addWidget(self.crear_vista_filtrar())                         # Índice 1
+        self.panel_vistas.addWidget(self.crear_vista_top())                             # Índice 2
+        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                    # Índice 3
+        self.panel_vistas.addWidget(self.crear_vista_historial())                       # Índice 4
+        self.panel_vistas.addWidget(self.crear_vista_graficos())                        # Índice 5
 
         layout_derecho.addWidget(self.panel_vistas)
 
@@ -249,6 +253,55 @@ class VentanaGsales(QWidget):
         tabla, resumen = analisis.buscar(self.input_buscar.text(), self.check_guardar.isChecked())
         self.salida_buscar.setPlainText(tabla)
         self.label_estado_buscar.setText(resumen)
+
+    #VISTA DE FILTRAR POR CONDICIÓN 
+    def crear_vista_filtrar(self):
+        widget = QWidget()
+        layout = QVBoxLayout()
+
+        titulo = QLabel("Filtrar por Condición Numérica")
+        titulo.setFont(QFont("Arial", 12, QFont.Bold))
+        layout.addWidget(titulo)
+
+        fila_controles = QHBoxLayout()
+
+        self.combo_columna_filtrar = QComboBox()
+        self.combo_columna_filtrar.addItem("Ventas Totales en millones (Total_Shipped)", 7)
+        self.combo_columna_filtrar.addItem("Calificación de la Crítica (Critic_Score)", 5)
+        self.combo_columna_filtrar.addItem("Calificación de Usuarios (User_Score)", 6)
+        self.combo_columna_filtrar.addItem("Año de Lanzamiento (Year)", 8)
+
+        self.input_limite_filtrar = QLineEdit()
+        self.input_limite_filtrar.setPlaceholderText("Valor límite (ej. 20.0, 8.5, 2010)...")
+        self.input_limite_filtrar.returnPressed.connect(self.ejecutar_filtro)
+
+        btn_filtrar = QPushButton("Filtrar")
+        btn_filtrar.clicked.connect(self.ejecutar_filtro)
+
+        fila_controles.addWidget(self.combo_columna_filtrar)
+        fila_controles.addWidget(self.input_limite_filtrar)
+        fila_controles.addWidget(btn_filtrar)
+        layout.addLayout(fila_controles)
+
+        self.salida_filtrar = QTextEdit()
+        self.salida_filtrar.setReadOnly(True)
+        self.salida_filtrar.setLineWrapMode(QTextEdit.NoWrap)
+        self.salida_filtrar.setFont(QFont("Courier New", 9))
+        layout.addWidget(self.salida_filtrar)
+
+        self.label_estado_filtrar = QLabel("")
+        self.label_estado_filtrar.setFont(QFont("Arial", 10, QFont.Bold))
+        layout.addWidget(self.label_estado_filtrar)
+
+        widget.setLayout(layout)
+        return widget
+
+    def ejecutar_filtro(self):
+        indice_col = self.combo_columna_filtrar.currentData()
+        texto_limite = self.input_limite_filtrar.text()
+        tabla, resumen = analisis.filtrar_interfaz(indice_col, texto_limite)
+        self.salida_filtrar.setPlainText(tabla)
+        self.label_estado_filtrar.setText(resumen)        
 
     def crear_vista_top(self):
         widget = QWidget()
