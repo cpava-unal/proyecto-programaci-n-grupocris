@@ -1,7 +1,7 @@
-Python
-
+import sys
 import pandas as pd
 from PyQt5.QtWidgets import (
+    QApplication,
     QWidget,
     QPushButton,
     QLabel,
@@ -11,18 +11,105 @@ from PyQt5.QtWidgets import (
     QLineEdit,
     QTextEdit,
     QCheckBox,
+    QFileDialog,
+    QMessageBox,
 )
 from PyQt5.QtGui import QFont, QPixmap, QImage
 from PyQt5.QtCore import Qt
 
 import analisis
-import archivos
+from archivos import exportar_csv_interfaz
 
 
 class VentanaGsales(QWidget):
     def __init__(self):
         super().__init__()
         self.inicializar_ui()
+        # Variable que almacena los últimos resultados consultados en la interfaz
+        self.resultados_actuales = []
+
+    def obtener_filas_desde_vista_actual(self):
+        """
+        Extrae las filas visibles en la pestaña activa (Buscar, Top Juegos o Historial)
+        y las convierte en una lista de filas para enviarlas a exportar_csv_interfaz.
+        """
+        indice = self.panel_vistas.currentIndex()
+        texto_tabla = ""
+
+        # Detectar qué pestaña está viendo el usuario en este momento
+        if indice == 0:
+            texto_tabla = self.salida_buscar.toPlainText().strip()
+        elif indice == 2:
+            texto_tabla = self.salida_top.toPlainText().strip()
+        elif indice == 4:
+            texto_tabla = self.salida_historial.toPlainText().strip()
+
+        if not texto_tabla:
+            return []
+
+        filas = []
+        for linea in texto_tabla.splitlines():
+            linea_limpia = linea.strip()
+            # Ignorar líneas separadoras decorativas
+            if not linea_limpia or set(linea_limpia) <= {"-", "=", "+"}:
+                continue
+            # Separar columnas si vienen divididas por '|' o por espacios múltiples
+            if "|" in linea_limpia:
+                columnas = [col.strip() for col in linea_limpia.split("|") if col.strip()]
+            else:
+                columnas = [col.strip() for col in linea_limpia.split("  ") if col.strip()]
+            if columnas:
+                filas.append(columnas)
+
+        # Omitir la fila de encabezados si ya viene en el texto, porque exportar_csv_interfaz
+        # ya escribe setdatos[0] automaticamente como primera fila del csv
+        if len(filas) > 1 and filas[0][0].lower() in ("name", "nombre", "rank"):
+            filas = filas[1:]
+
+        return filas
+
+    def accion_exportar_csv(self):
+        """
+        Abre el explorador de archivos para elegir dónde guardar el CSV
+        y llama a la función de archivos.py sin mezclar lógica en la interfaz.
+        """
+        self.resultados_actuales = self.obtener_filas_desde_vista_actual()
+        if not self.resultados_actuales:
+            QMessageBox.warning(
+                self,
+                "Sin datos para exportar",
+                "Primero realiza una búsqueda o filtro para tener resultados que exportar."
+            )
+            return
+
+        ruta_destino, _ = QFileDialog.getSaveFileName(
+            self,
+            "Guardar resultados como CSV",
+            "resultados_gsales.csv",
+            "Archivos CSV (*.csv)"
+        )
+
+        if ruta_destino:
+            exito, mensaje = exportar_csv_interfaz(self.resultados_actuales, ruta_destino)
+            if exito:
+                QMessageBox.information(self, "Exportación exitosa", mensaje)
+            else:
+                QMessageBox.critical(self, "Error al exportar", mensaje)
+
+    def accion_salir(self):
+        """
+        Solicita confirmación antes de cerrar la aplicación PyQt5.
+        """
+        respuesta = QMessageBox.question(
+            self,
+            "Confirmar salida",
+            "¿Estás seguro de que deseas salir de DataLab Hub?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if respuesta == QMessageBox.Yes:
+            self.close()
 
     def inicializar_ui(self):
         self.setWindowTitle("Proyecto Final Programacion")
@@ -65,24 +152,32 @@ class VentanaGsales(QWidget):
         layout_derecho = QVBoxLayout()
 
         self.panel_vistas = QStackedWidget()
-        self.panel_vistas.addWidget(self.crear_vista_buscar())                        # Índice 0
-        self.panel_vistas.addWidget(self.crear_vista_vacia("Filtrar por Condición"))   # Índice 1
-        self.panel_vistas.addWidget(self.crear_vista_top())                           # Índice 2
-        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                  # Índice 3
-        self.panel_vistas.addWidget(self.crear_vista_historial())                     # Índice 4
-        self.panel_vistas.addWidget(self.crear_vista_graficos())                      # Índice 5
+        self.panel_vistas.addWidget(self.crear_vista_buscar())                          # Índice 0
+        self.panel_vistas.addWidget(self.crear_vista_vacia("Filtrar por Condición"))     # Índice 1
+        self.panel_vistas.addWidget(self.crear_vista_top())                               # Índice 2
+        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                     # Índice 3
+        self.panel_vistas.addWidget(self.crear_vista_historial())                        # Índice 4
+        self.panel_vistas.addWidget(self.crear_vista_graficos())                         # Índice 5
 
         layout_derecho.addWidget(self.panel_vistas)
 
         layout_inferior_derecho = QHBoxLayout()
         layout_inferior_derecho.addStretch()
 
-        boton_salir = QPushButton("Salir")
-        boton_salir.setMinimumHeight(40)
-        boton_salir.setMinimumWidth(110)
-        boton_salir.clicked.connect(self.close)
+        #Botón para exportar resultados a CSV 
+        self.btn_exportar_csv = QPushButton("Exportar resultados a CSV")
+        self.btn_exportar_csv.setMinimumHeight(40)
+        self.btn_exportar_csv.setMinimumWidth(180)
+        self.btn_exportar_csv.clicked.connect(self.accion_exportar_csv)
 
-        layout_inferior_derecho.addWidget(boton_salir)
+        #Botón de salida con confirmación (Aporte individual)
+        self.btn_salir = QPushButton("Salir")
+        self.btn_salir.setMinimumHeight(40)
+        self.btn_salir.setMinimumWidth(110)
+        self.btn_salir.clicked.connect(self.accion_salir)
+
+        layout_inferior_derecho.addWidget(self.btn_exportar_csv)
+        layout_inferior_derecho.addWidget(self.btn_salir)
         layout_derecho.addLayout(layout_inferior_derecho)
 
         layout_principal.addLayout(layout_izquierdo)
@@ -155,8 +250,6 @@ class VentanaGsales(QWidget):
         self.salida_buscar.setPlainText(tabla)
         self.label_estado_buscar.setText(resumen)
 
-    # --- VISTA DE TOP JUEGOS ---
-
     def crear_vista_top(self):
         widget = QWidget()
         layout = QVBoxLayout()
@@ -188,7 +281,7 @@ class VentanaGsales(QWidget):
 
     def ejecutar_top(self):
         self.salida_top.setPlainText(analisis.topgames(self.input_top.text()))
-
+    
     # --- VISTA DE ESTADÍSTICAS ---
 
     def crear_vista_estadisticas(self):
@@ -209,8 +302,7 @@ class VentanaGsales(QWidget):
 
         widget.setLayout(layout)
         return widget
-
-    # --- VISTA DE HISTORIAL ---
+    # --- VISTA DE HISTORIAL CON PANDAS ---
 
     def crear_vista_historial(self):
         widget = QWidget()
@@ -234,8 +326,6 @@ class VentanaGsales(QWidget):
             self.salida_historial.setPlainText(df.to_string(index=False))
         except Exception:
             self.salida_historial.setPlainText("Aún no hay registros en historial.csv.")
-
-    # --- VISTA DE GRÁFICOS ---
 
     def crear_vista_graficos(self):
         widget = QWidget()
