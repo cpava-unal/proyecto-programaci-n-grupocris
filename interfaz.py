@@ -116,7 +116,7 @@ class VentanaGsales(QWidget):
             self.close()
 
     def inicializar_ui(self):
-        self.setWindowTitle("Proyecto Final Programacion")
+        self.setWindowTitle("GSales")
         self.setFixedSize(950, 540)
 
         layout_principal = QHBoxLayout()
@@ -124,7 +124,7 @@ class VentanaGsales(QWidget):
         # --- COLUMNA IZQUIERDA ---
         layout_izquierdo = QVBoxLayout()
 
-        titulo_menu = QLabel("Gsales")
+        titulo_menu = QLabel("Analisis del dataset")
         titulo_menu.setFont(QFont("Arial", 14, QFont.Bold))
         titulo_menu.setAlignment(Qt.AlignCenter)
         layout_izquierdo.addWidget(titulo_menu)
@@ -151,23 +151,28 @@ class VentanaGsales(QWidget):
             self.botones[nombre] = boton
 
         layout_izquierdo.addStretch()
-
-        # --- COLUMNA DERECHA ---
+        '''
+        Se dividieron los bortones en dos columnas, la primera con los botones de las funciones en el lado izquierdo de la ventana, en el centro y debajo del titulo.
+        La segunda esta en la aprte inferiror derecha, donde esta el boton de salida del programa y el de exportar a csv los resultados
+        
+        '''
+        # --- COLUMNA IZQUIERDA ---
         layout_derecho = QVBoxLayout()
 
         self.panel_vistas = QStackedWidget()
-        self.panel_vistas.addWidget(self.crear_vista_buscar())                          # Índice 0
-        self.panel_vistas.addWidget(self.crear_vista_filtrar())                         # Índice 1
-        self.panel_vistas.addWidget(self.crear_vista_top())                             # Índice 2
-        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                    # Índice 3
-        self.panel_vistas.addWidget(self.crear_vista_historial())                       # Índice 4
-        self.panel_vistas.addWidget(self.crear_vista_graficos())                        # Índice 5
+        self.panel_vistas.addWidget(self.crear_vista_buscar())                          # Indice 0
+        self.panel_vistas.addWidget(self.crear_vista_filtrar())                         # Indice 1
+        self.panel_vistas.addWidget(self.crear_vista_top())                             # Indice 2
+        self.panel_vistas.addWidget(self.crear_vista_estadisticas())                    # Indice 3
+        self.panel_vistas.addWidget(self.crear_vista_historial())                       # Indice 4
+        self.panel_vistas.addWidget(self.crear_vista_graficos())                        # Indice 5
 
         layout_derecho.addWidget(self.panel_vistas)
 
         layout_inferior_derecho = QHBoxLayout()
         layout_inferior_derecho.addStretch()
-
+        
+        # --- COLUMNA DERECHA ---
         #Botón para exportar resultados a CSV 
         self.btn_exportar_csv = QPushButton("Exportar resultados a CSV")
         self.btn_exportar_csv.setMinimumHeight(40)
@@ -188,7 +193,9 @@ class VentanaGsales(QWidget):
         layout_principal.addLayout(layout_derecho, stretch=1)
 
         self.setLayout(layout_principal)
-
+    '''
+    Esta funcion cambia el panel de la derechad e losb otones a su respectiva opcion
+    '''
     def cambiar_vista(self, indice):
         self.panel_vistas.setCurrentIndex(indice)
         if indice == 3:
@@ -197,21 +204,12 @@ class VentanaGsales(QWidget):
             self.cargar_historial()
         elif indice == 5:
             self.mostrar_graficos()
+    '''
+    a continuacion se definen como cada funcion se interpreta y se muestra en la interfaz, las opciones que ocupan input del usuario tienen otra opcion 
+    que refresca el panel con la nueva informacion
 
-    # --- VISTA BASE PARA FUNCIONES PENDIENTES ---
-
-    def crear_vista_vacia(self, texto_titulo):
-        widget = QWidget()
-        layout = QVBoxLayout()
-
-        titulo = QLabel(texto_titulo)
-        titulo.setFont(QFont("Arial", 12, QFont.Bold))
-        layout.addWidget(titulo)
-        layout.addStretch()
-
-        widget.setLayout(layout)
-        return widget
-
+    las que ponene el panel empiezan con crear y las que lo actualizan con ejecutar
+    '''
     # --- VISTA DE BÚSQUEDA ---
 
     def crear_vista_buscar(self):
@@ -227,12 +225,11 @@ class VentanaGsales(QWidget):
         self.input_buscar.setPlaceholderText("Ingrese palabra clave (ej. Mario, Wii, Action)...")
         self.input_buscar.returnPressed.connect(self.ejecutar_busqueda)
 
-        self.check_guardar = QCheckBox("Guardar CSV")
+        
         btn_ejecutar = QPushButton("Buscar")
         btn_ejecutar.clicked.connect(self.ejecutar_busqueda)
 
         fila_input.addWidget(self.input_buscar)
-        fila_input.addWidget(self.check_guardar)
         fila_input.addWidget(btn_ejecutar)
         layout.addLayout(fila_input)
 
