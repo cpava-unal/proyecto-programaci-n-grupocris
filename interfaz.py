@@ -22,6 +22,7 @@ import analisis
 import archivos
 
 
+
 class VentanaGsales(QWidget):
     def __init__(self):
         super().__init__()
