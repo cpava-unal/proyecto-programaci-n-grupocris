@@ -152,7 +152,7 @@ class VentanaGsales(QWidget):
 
         layout_izquierdo.addStretch()
         '''
-        Se dividieron los bortones en dos columnas, la primera con los botones de las funciones en el lado izquierdo de la ventana, en el centro y debajo del titulo.
+        Se dividieron los botones en dos columnas, la primera con los botones de las funciones en el lado izquierdo de la ventana, en el centro y debajo del titulo.
         La segunda esta en la aprte inferiror derecha, donde esta el boton de salida del programa y el de exportar a csv los resultados
         
         '''
