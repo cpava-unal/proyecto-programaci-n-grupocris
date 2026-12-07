@@ -1,4 +1,4 @@
-# proyecto-programaci-n-grupocris
+
  Ejecución
 1. Coloque `main.py`, `interfaz.py`, `analisis.py`, `archivos.py` y `gsales.csv` en la **misma carpeta**.
 2. Ejecute el archivo main.py
