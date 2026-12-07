@@ -19,7 +19,7 @@ from PyQt5.QtGui import QFont, QPixmap, QImage
 from PyQt5.QtCore import Qt
 
 import analisis
-from archivos import exportar_csv_interfaz
+import archivos
 
 
 class VentanaGsales(QWidget):
