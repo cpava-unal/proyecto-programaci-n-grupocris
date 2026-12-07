@@ -116,7 +116,7 @@ class VentanaGsales(QWidget):
             self.close()
 
     def inicializar_ui(self):
-        self.setWindowTitle("GSales")
+        self.setWindowTitle("VGSales  Proyecto Final del Grupo: VGAnalist")
         self.setFixedSize(950, 540)
 
         layout_principal = QHBoxLayout()
