@@ -247,7 +247,7 @@ class VentanaGsales(QWidget):
         return widget
 
     def ejecutar_busqueda(self):
-        tabla, resumen = analisis.buscar(self.input_buscar.text(), self.check_guardar.isChecked())
+        tabla, resumen = analisis.buscar(self.input_buscar.text())
         self.salida_buscar.setPlainText(tabla)
         self.label_estado_buscar.setText(resumen)
 
