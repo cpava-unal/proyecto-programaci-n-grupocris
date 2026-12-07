@@ -1,6 +1,11 @@
 from archivos import setdatos, historial
 import matplotlib.pyplot as plt
 
+'''
+las funciones fueron simplificadas desde la ultima entrega ya que solian imprimir en la consola y pedir un input
+
+'''
+
 # Función búsqueda
 def buscar(termino, guardar=False):
     x = termino.strip().lower()
@@ -275,6 +280,10 @@ def estadist():
             bloques.append(f"{nombre}\nPromedio: N/A   |   Máximo: N/A   |   Mínimo: N/A")
 
     return "\n\n".join(bloques)
+
+'''
+en la funcion de mathplotlib primero calculamos las variables que queremos introducir y luego los ponemos en sus respectivas graficas
+'''
 
 def generar_graficos():
     conteo_juegos = {}
