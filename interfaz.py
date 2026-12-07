@@ -95,7 +95,7 @@ class VentanaGsales(QWidget):
         )
 
         if ruta_destino:
-            exito, mensaje = exportar_csv_interfaz(self.resultados_actuales, ruta_destino)
+            exito, mensaje = archivo.exportar_csv_interfaz(self.resultados_actuales, ruta_destino)
             if exito:
                 QMessageBox.information(self, "Exportación exitosa", mensaje)
             else:
