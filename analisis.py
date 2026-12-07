@@ -53,7 +53,7 @@ def buscar(termino):
             f"{ajustar(f[8], 4):>4}"
         )
 
-    resumen = f"Resultados encontrados: {cont}   |   Estado CSV: {mensaje_guardado}"
+    resumen = f"Resultados encontrados: {cont}"
     return "\n".join(lineas), resumen
 
 # Función filtrar (pendiente de migrar a GUI)
