@@ -7,7 +7,7 @@ las funciones fueron simplificadas desde la ultima entrega ya que solian imprimi
 '''
 
 # Función búsqueda
-def buscar(termino, guardar=False):
+def buscar(termino):
     x = termino.strip().lower()
     if x == "":
         return "", "Por favor, ingrese un término para buscar."
@@ -26,15 +26,7 @@ def buscar(termino, guardar=False):
         return "", f"No se encontró '{termino}' en ningún registro."
 
     historial(cont, x)
-
-    mensaje_guardado = "No guardado en CSV."
-    if guardar:
-        with open("resultados_busqueda.csv", "w", encoding="utf-8", newline="") as f:
-            f.write(",".join(setdatos[0]) + "\n")
-            for fila in encontrados:
-                f.write(",".join(fila) + "\n")
-        mensaje_guardado = "Guardado en 'resultados_busqueda.csv'."
-
+    
     def ajustar(texto, ancho):
         texto = texto.strip()
         if len(texto) > ancho:
