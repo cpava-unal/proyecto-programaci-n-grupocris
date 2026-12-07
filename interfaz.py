@@ -361,12 +361,7 @@ class VentanaGsales(QWidget):
         titulo = QLabel("Historial de Búsquedas")
         titulo.setFont(QFont("Arial", 12, QFont.Bold))
         layout.addWidget(titulo)
-
-        self.salida_historial = QTextEdit()
-        self.salida_historial.setReadOnly(True)
-        self.salida_historial.setFont(QFont("Courier New", 9))
-        layout.addWidget(self.salida_historial)
-
+        
         self.salida_historial = QTextEdit()
         self.salida_historial.setReadOnly(True)
         self.salida_historial.setFont(QFont("Courier New", 9))
