@@ -367,6 +367,22 @@ class VentanaGsales(QWidget):
         self.salida_historial.setFont(QFont("Courier New", 9))
         layout.addWidget(self.salida_historial)
 
+        self.salida_historial = QTextEdit()
+        self.salida_historial.setReadOnly(True)
+        self.salida_historial.setFont(QFont("Courier New", 9))
+        layout.addWidget(self.salida_historial)
+
+        fila_inferior = QHBoxLayout()
+        fila_inferior.addStretch()
+
+        boton_json = QPushButton("Generar JSON")
+        boton_json.setMinimumHeight(35)
+        boton_json.setMinimumWidth(130)
+        boton_json.clicked.connect(self.ejecutar_resumen_json)
+
+        fila_inferior.addWidget(boton_json)
+        layout.addLayout(fila_inferior)
+        
         widget.setLayout(layout)
         return widget
 
@@ -376,6 +392,21 @@ class VentanaGsales(QWidget):
             self.salida_historial.setPlainText(df.to_string(index=False))
         except Exception:
             self.salida_historial.setPlainText("Aún no hay registros en historial.csv.")
+
+    def ejecutar_resumen_json(self):
+        resultado = archivos.generar_resumen_json(archivos.setdatos)
+        if resultado is not None:
+            QMessageBox.information(
+                self,
+                "Resumen JSON",
+                "El archivo 'resumen.json' se generó correctamente.",
+            )
+        else:
+            QMessageBox.warning(
+                self,
+                "Resumen JSON",
+                "No se pudo generar el archivo porque el dataset está vacío.",
+            )
 
     def crear_vista_graficos(self):
         widget = QWidget()
